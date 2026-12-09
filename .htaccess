@@ -1,3 +1,33 @@
+# Oplen public-surface hardening - 2026-12-09
+Options -Indexes
+ServerSignature Off
+
+<IfModule mod_headers.c>
+  Header always set Strict-Transport-Security "max-age=31536000"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  Header always unset X-Powered-By
+</IfModule>
+
+<FilesMatch "(?i)^(\.env(?:\..*)?|\.ht.*|composer\.(json|lock)|package(?:-lock)?\.json|README(?:\..*)?|.*\.(?:sql|sqlite|sqlite3|bak|old))$">
+  Require all denied
+</FilesMatch>
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule (^|/)\.(?:git|svn|hg)(?:/|$) - [F,L,NC]
+</IfModule>
+<IfModule mod_headers.c>
+  Header always set X-Robots-Tag "noindex, nofollow, noarchive"
+</IfModule>
+<Files "shared-app.php">
+  Require all denied
+</Files>
+<IfModule mod_rewrite.c>
+  RewriteRule ^(?:tests|demo-tests|scripts|docs|api)(?:/|$) - [F,L,NC]
+</IfModule>
+
 Options -Indexes
 DirectoryIndex index.php
 <FilesMatch "^(shared-app\.php|README\.md)$">
